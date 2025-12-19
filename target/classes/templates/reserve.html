@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Бронирование столика</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+            url('https://images.unsplash.com/photo-1528605248644-14dd04022da1');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reservation-card {
+            background: #fff;
+            padding: 35px;
+            border-radius: 15px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .reservation-card h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+        }
+
+        .btn-reserve {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="reservation-card">
+
+    <h2><i class="bi bi-calendar-check"></i> Бронирование столика</h2>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <form th:action="@{/reserve}" th:object="${reservation}" method="post">
+
+        <div class="mb-3">
+            <label class="form-label">Имя</label>
+            <input class="form-control"
+                   th:field="*{name}"
+                   placeholder="Введите ваше имя"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Телефон</label>
+            <input class="form-control"
+                   th:field="*{phone}"
+                   placeholder="+996..."
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Количество гостей</label>
+            <input class="form-control"
+                   type="number"
+                   min="1"
+                   th:field="*{guests}"
+                   required>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Дата</label>
+                <input class="form-control"
+                       type="date"
+                       th:field="*{date}"
+                       required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Время</label>
+                <select class="form-select"
+                        th:field="*{time}"
+                        id="timeSelect"
+                        required>
+                    <option value="" disabled selected>Выберите время</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Выбор столика</label>
+            <select class="form-select" th:field="*{tableNumber}">
+                <option th:each="t : ${tables}"
+                        th:value="${t.tableNumber}"
+                        th:text="'Стол ' + ${t.tableNumber} + ' • ' + ${t.seats} + ' мест'">
+                </option>
+            </select>
+        </div>
+
+        <button class="btn btn-primary btn-reserve">
+            <i class="bi bi-check-circle"></i> Забронировать
+        </button>
+    </form>
+
+    <div class="links">
+        <a href="/" class="btn btn-link">← На главную</a>
+    </div>
+
+</div>
+
+<!-- ===== Генерация времени каждые 30 минут ===== -->
+<script>
+    const timeSelect = document.getElementById('timeSelect');
+
+    const OPEN_HOUR = 10;
+    const CLOSE_HOUR = 22;
+
+    for (let hour = OPEN_HOUR; hour <= CLOSE_HOUR; hour++) {
+        for (let minute of [0, 30]) {
+            if (hour === CLOSE_HOUR && minute !== 0) continue;
+
+            const h = hour.toString().padStart(2, '0');
+            const m = minute.toString().padStart(2, '0');
+
+            const option = document.createElement('option');
+            option.value = `${h}:${m}`;
+            option.textContent = `${h}:${m}`;
+
+            timeSelect.appendChild(option);
+        }
+    }
+</script>
+
+</body>
+</html>
